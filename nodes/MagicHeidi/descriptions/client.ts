@@ -1,0 +1,175 @@
+import type { INodeProperties } from 'n8n-workflow';
+import { customId, locator, pagination, show } from './common';
+
+const name: INodeProperties = {
+	displayName: 'Name',
+	name: 'name',
+	type: 'string',
+	default: '',
+	placeholder: 'e.g. ACME GmbH',
+	description: 'Name of the company or person',
+};
+
+export const clientFields: INodeProperties[] = [
+	{
+		displayName: 'Building Number',
+		name: 'buildingNumber',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. 12',
+	},
+	{
+		displayName: 'CC Emails',
+		name: 'ccEmails',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. finance@acme.ch, office@acme.ch',
+		description: 'Addresses that get a copy of each invoice, separated by commas',
+	},
+	{ displayName: 'City', name: 'city', type: 'string', default: '', placeholder: 'e.g. Zürich' },
+	{
+		displayName: 'Country Code',
+		name: 'country',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. CH',
+		description: 'Two-letter ISO country code. Magic Heidi uses CH when you leave it out.',
+	},
+	{
+		displayName: 'Details',
+		name: 'details',
+		type: 'string',
+		typeOptions: { rows: 2 },
+		default: '',
+		description: "Extra line printed with the client's address, such as a company number (UID)",
+	},
+	{
+		displayName: 'Email',
+		name: 'email',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. billing@acme.ch',
+	},
+	{
+		displayName: 'Notes',
+		name: 'notes',
+		type: 'string',
+		typeOptions: { rows: 3 },
+		default: '',
+		description: 'Private note, never printed on invoices',
+	},
+	{
+		displayName: 'Postal Code',
+		name: 'zip',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. 8001',
+	},
+	{
+		displayName: 'Street',
+		name: 'street',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. Bahnhofstrasse',
+		description: 'Street name without the building number',
+	},
+];
+
+export const clientDescription: INodeProperties[] = [
+	{
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show: { resource: ['client'] } },
+		options: [
+			{
+				name: 'Create',
+				value: 'create',
+				description: 'Create a new client',
+				action: 'Create a client',
+			},
+			{
+				name: 'Create or Update',
+				value: 'upsert',
+				description: 'Create a new client, or update the current one if it already exists (upsert)',
+				action: 'Create or update a client',
+			},
+			{
+				name: 'Delete',
+				value: 'delete',
+				description: 'Delete a client permanently',
+				action: 'Delete a client',
+			},
+			{ name: 'Get', value: 'get', description: 'Retrieve a client', action: 'Get a client' },
+			{
+				name: 'Get Many',
+				value: 'getAll',
+				description: 'Retrieve a list of clients',
+				action: 'Get many clients',
+			},
+			{
+				name: 'Update',
+				value: 'update',
+				description: 'Update a client',
+				action: 'Update a client',
+			},
+		],
+		default: 'create',
+	},
+	locator(
+		'Client',
+		'clientId',
+		'searchClients',
+		show('client', ['get', 'update', 'delete']),
+		'The client to work with. A client that still has invoices cannot be deleted.',
+	),
+	{
+		...name,
+		required: true,
+		displayOptions: show('client', ['create', 'upsert']),
+	},
+	{
+		displayName:
+			'Magic Heidi updates the client with exactly this name, otherwise the one with this email. If neither exists, it creates a new client.',
+		name: 'upsertNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: show('client', ['upsert']),
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: show('client', ['create']),
+		options: [
+			clientFields[0],
+			clientFields[1],
+			clientFields[2],
+			clientFields[3],
+			customId,
+			...clientFields.slice(4),
+		],
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: show('client', ['upsert']),
+		options: clientFields,
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: show('client', ['update']),
+		options: [...clientFields.slice(0, 6), name, ...clientFields.slice(6)],
+	},
+	...pagination('client'),
+];
