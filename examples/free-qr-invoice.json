@@ -1,0 +1,71 @@
+{
+  "name": "Free Swiss QR invoice as PDF",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "qrInvoice",
+        "operation": "create",
+        "invoiceNumber": "2026-014",
+        "creditorName": "Muster GmbH",
+        "creditorIban": "CH93 0076 2011 6238 5295 7",
+        "creditorStreet": "Bahnhofstrasse 1",
+        "creditorPostalCode": "8001",
+        "creditorCity": "Zürich",
+        "qrItems": {
+          "item": [
+            {
+              "description": "Consulting",
+              "quantity": 2,
+              "unit_price": 150,
+              "vat_rate": 8.1
+            }
+          ]
+        },
+        "output": "file",
+        "binaryPropertyName": "data",
+        "debtor": {
+          "name": "Kunde AG",
+          "street": "Marktgasse 5",
+          "postal_code": "3011",
+          "city": "Bern",
+          "country": "CH"
+        },
+        "additionalFields": {
+          "language": "en"
+        }
+      },
+      "id": "2",
+      "name": "Create QR Invoice",
+      "type": "n8n-nodes-magic-heidi.magicHeidi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create QR Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ Create Swiss QR invoices from your [n8n](https://n8n.io/) workflows.
 
 [Magic Heidi](https://magicheidi.ch) is an invoicing and bookkeeping app for freelancers and small businesses in Switzerland. These nodes create invoices and quotes, email them, record payments and book expenses. You can also create a Swiss QR invoice PDF without an account.
 
-[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Good to know](#good-to-know) · [Development](#development)
+[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Example workflows](#example-workflows) · [Good to know](#good-to-know) · [Development](#development)
 
 ## Installation
 
@@ -36,6 +36,19 @@ The Magic Heidi node also works as a tool for n8n's AI Agent.
 
 - The first check after you activate the workflow only takes note of what is there. Events are reported from then on.
 - Each check looks at your 100 newest records. For **Invoice Paid**, it also looks up 10 older unpaid invoices each time. With many old unpaid invoices, a late payment can therefore take a few checks to show up.
+
+## Example workflows
+
+Copy the content of a file and paste it into the n8n editor.
+
+- [Free Swiss QR invoice as PDF](examples/free-qr-invoice.json): creates the PDF without an account. Replace the sample company and IBAN with yours.
+- [Create an invoice and email it to the client](examples/create-and-send-invoice.json): saves the client, creates the invoice and sends it. Choose your credential in each node, and put your own address in the client step before you run it, because it sends a real email.
+
+A few more ideas:
+
+- **Webhook > Magic Heidi (Create Invoice)**: turn an order or a signed offer into an invoice.
+- **Magic Heidi Trigger (Invoice Paid) > Slack**: tell your team when money arrives.
+- **Gmail Trigger > Magic Heidi (Create From Receipt)**: book receipts that arrive by email.
 
 ## Good to know
 

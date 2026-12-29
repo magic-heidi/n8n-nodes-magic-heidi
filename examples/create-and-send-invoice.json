@@ -1,0 +1,127 @@
+{
+  "name": "Create an invoice and email it to the client",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "client",
+        "operation": "upsert",
+        "name": "Example Client AG",
+        "additionalFields": {
+          "email": "client@example.com",
+          "street": "Marktgasse",
+          "buildingNumber": "5",
+          "zip": "3011",
+          "city": "Bern"
+        }
+      },
+      "id": "2",
+      "name": "Create or Update Client",
+      "type": "n8n-nodes-magic-heidi.magicHeidi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "create",
+        "type": "normal",
+        "clientMode": "existing",
+        "clientId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "itemsMode": "fields",
+        "items": {
+          "item": [
+            {
+              "name": "Consulting",
+              "units": 2,
+              "price": 150,
+              "vatRate": 8.1,
+              "discount": 0
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "3",
+      "name": "Create Invoice",
+      "type": "n8n-nodes-magic-heidi.magicHeidi",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "invoice",
+        "operation": "send",
+        "invoiceId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "4",
+      "name": "Send Invoice",
+      "type": "n8n-nodes-magic-heidi.magicHeidi",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create or Update Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or Update Client": {
+      "main": [
+        [
+          {
+            "node": "Create Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Invoice": {
+      "main": [
+        [
+          {
+            "node": "Send Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
