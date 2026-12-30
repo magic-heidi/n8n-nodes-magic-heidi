@@ -37,7 +37,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const open = async (n) => { await node(n).first().hover(); await sleep(300); await node(n).first().dblclick(); await id('ndv').first().waitFor({ timeout: 10000 }); await sleep(1300); };
   const show = (k) => p.evaluate((k) => { // scrolls the output panel to a field
     const e = [...document.querySelectorAll('[data-test-id="output-panel"] *')].find((x) => !x.children.length && x.textContent.trim() === k);
-    if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (e) e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
     return !!e;
   }, k).then((ok) => log((ok ? 'shows ' : 'NOT FOUND ') + k));
   const close = async () => { await click(id('ndv-close-button')); await sleep(400); };
@@ -103,7 +103,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     // 4 actions
     if (from <= 4) {
-    await cap('4. Create an invoice for a new client');
+    await cap('4. Create an invoice, with the client given by name');
     await click(id('parameter-input-clientMode')); await click(p.locator('[role=option]:visible, .el-select-dropdown__item:visible', { hasText: 'By Name and Address' }).or(p.getByText('By Name and Address', { exact: true })));
     await click(id('parameter-input-clientName').locator('input')); await type('Beispiel AG');
     await click(id('parameter-input-name').locator('input,textarea')); await type('Consulting');
@@ -125,7 +125,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       N('List invoices', { resource: 'invoice', operation: 'getAll', returnAll: false, limit: 5, filters: {} }, 5),
       N('Free QR invoice', { resource: 'qrInvoice', operation: 'create', invoiceNumber: '2026-014', creditorName: 'Muster GmbH', creditorIban: 'CH93 0076 2011 6238 5295 7', creditorStreet: 'Bahnhofstrasse 1', creditorPostalCode: '8001', creditorCity: 'Zürich', qrItems: { item: [{ description: 'Consulting', quantity: 2, unit_price: 150, vat_rate: 8.1 }] }, output: 'file', binaryPropertyName: 'data', debtor: { name: 'Beispiel AG', street: 'Bahnhofstrasse 12', postal_code: '8001', city: 'Zürich', country: 'CH' }, additionalFields: { language: 'en' } }, 6),
     ];
-    steps.at(-1).executeOnce = true;
+    steps.at(-1).executeOnce = true; delete steps.at(-1).credentials;
     const start = { id: 'd-s', name: 'Start', type: 'n8n-nodes-base.manualTrigger', typeVersion: 1, position: [0, 0], parameters: {} };
     const all = [start, ...steps], con = {}; all.slice(0, -1).forEach((n, i) => { con[n.name] = { main: [[{ node: all[i + 1].name, type: 'main', index: 0 }]] }; });
     await paste({ nodes: all, connections: con }); await sleep(1500); await click(id('zoom-to-fit')); await sleep(1500);
